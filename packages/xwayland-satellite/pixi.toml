@@ -21,3 +21,4 @@ pkg-config = "*"
 [package.host-dependencies]
 libxcb = "*"
 xcb-util-cursor = "*"
+xorg-xorgproto = "*"
