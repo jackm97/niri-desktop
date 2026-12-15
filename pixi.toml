@@ -1,0 +1,29 @@
+[workspace]
+name = "niri-desktop"
+channels = ["conda-forge"]
+platforms = [{ platform = "linux-64", glibc = "2.34" }]
+preview = ["pixi-build"]
+requires-pixi = ">=0.84.2"
+
+[dependencies]
+niri = { path = "packages/niri" }
+xwayland-satellite = { path = "packages/xwayland-satellite" }
+dux-shell = { path = "packages/dux-shell" }
+xwayland = "*"
+nushell = "*"
+
+[activation]
+scripts = ["scripts/activate.sh"]
+
+[tasks]
+desktop = "nu scripts/desktop.nu"
+
+[environments]
+git = { features = ["git"], no-default-feature = true }
+
+[feature.git.dependencies]
+git = "*"
+nushell = "*"
+
+[feature.git.tasks]
+setup-git = "git config core.hooksPath .project/hooks"

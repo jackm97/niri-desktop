@@ -1,0 +1,86 @@
+context:
+  version: ${{ load_from_file("pixi.toml").package.version }}
+  qtbase_revision: ea3d793b
+
+package:
+  name: dux-shell
+  version: ${{ version }}
+
+source:
+  git: https://github.com/duxlabs-dev/dux-shell.git
+  rev: 468b7b1c5a60207a01c82a3567588fabe4c9196f
+
+build:
+  number: 0
+  script:
+    interpreter: nu
+    content: |
+      let src = $env.SRC_DIR
+      let prefix = $env.PREFIX
+      let qtbase_src = ($src | path join dux-qt-base)
+      let qtbase_build = ($src | path join build dux-qt-base)
+      let conda_cmake_args = ($env.CMAKE_ARGS? | default "" | split row " " | where {|arg| $arg != "" })
+
+      cmake -S $qtbase_src -B $qtbase_build -G Ninja -DCMAKE_BUILD_TYPE=Release $"-DCMAKE_INSTALL_PREFIX=($prefix)" $"-DCMAKE_PREFIX_PATH=($prefix)" -DCMAKE_INSTALL_LIBDIR=lib "-DDISTRIBUTOR=niri-desktop pixi build" "-DGIT_REVISION=${{ qtbase_revision }}" -DSERVICE_PAM=OFF -DSERVICE_POLKIT=OFF ...$conda_cmake_args
+      cmake --build $qtbase_build
+
+      mkdir ($prefix | path join lib dms)
+      cp ($qtbase_build | path join src libdux-qt-base.so.0) ($prefix | path join lib dms libdux-qt-base.so.0)
+
+      let dms_version = (open --raw ($src | path join quickshell VERSION) | str trim | str replace --regex "^v" "")
+      cd ($src | path join core)
+      with-env {
+        GOPATH: ($src | path join .gopath)
+        GOCACHE: ($src | path join .gocache)
+        GOFLAGS: "-modcacherw"
+      } {
+        make build QTBASE=0 $"VERSION=($dms_version)"
+      }
+
+      mkdir ($prefix | path join bin)
+      cp ($src | path join core bin dms) ($prefix | path join bin dms)
+
+requirements:
+  build:
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - ${{ compiler('go-nocgo') }}
+    - ${{ stdlib('c') }}
+    - cmake
+    - ninja
+    - pkg-config
+    - make
+    - nushell
+    - spirv-tools
+    - tar
+    - findutils
+    - coreutils
+  host:
+    - qt6-main
+    - qt6-wayland
+    - libdrm
+    - libxkbcommon
+    - libgbm
+    - libegl-devel
+    - wayland
+    - wayland-protocols
+    - vulkan-headers
+    - libxcb
+    - pipewire
+    - cli11
+    - cpptrace
+    - libunwind
+  run:
+    - qt6-main
+    - qt6-wayland
+
+tests:
+  - package_contents:
+      files:
+        - bin/dms
+        - lib/dms/libdux-qt-base.so.0
+
+about:
+  homepage: https://github.com/duxlabs-dev/dux-shell
+  summary: Dux Modular Shell (dms) with the dux-qt-base runtime, built from source without PAM or polkit.
+  license: GPL-3.0-only

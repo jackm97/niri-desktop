@@ -1,0 +1,100 @@
+#!/usr/bin/env nu
+
+# Runs on every commit in a repo set_up_project_knowledge set up. Must never
+# fail the commit: every path that can go wrong lands in the catch, which
+# prints one line to stderr and lets the script exit 0.
+#
+# `nu post-commit build-item <sha> <branch> <project>` prints the retain item
+# for one commit as JSON and posts nothing. The client's diffItem builds the
+# same item; agent/projectbank_hook_test.go keeps the two in step.
+
+# The first capture group "n" of pattern in text, as a string; "0" if absent.
+def count-of [pattern: string, text: string]: nothing -> string {
+    $text | parse --regex $pattern | get -o 0.n | default "0"
+}
+
+# An ISO 8601 time as UTC RFC3339.
+def iso-utc [t: string]: nothing -> string {
+    $t | into datetime | date to-timezone UTC | format date "%FT%TZ"
+}
+
+# One commit's retain item: a diff, with the full metadata and context.
+def build-diff-item [sha: string, branch: string, project: string]: nothing -> record {
+    let f = (git show -s --format=%H%x1f%an%x1f%cI%x1f%P $sha | str trim | split row (char --integer 31))
+    let message = (git show -s --format=%B $sha | str trim --right)
+    let stat = (git show --diff-merges=first-parent --shortstat --format= $sha)
+    let parents = ($f | get 3 | split row " " | where {|p| $p != "" })
+    let parent = if ($parents | is-empty) {
+        {hash: "none", time: "none", author: "none"}
+    } else {
+        let p = (git show -s --format=%an%x1f%cI ($parents | first) | str trim | split row (char --integer 31))
+        {hash: ($parents | first), time: (iso-utc ($p | get 1)), author: ($p | get 0)}
+    }
+    let meta = {
+        type: "diff"
+        project: $project
+        branch: $branch
+        commit: ($f | get 0)
+        commit_time: (iso-utc ($f | get 2))
+        author: ($f | get 1)
+        files_changed: (count-of '(?<n>\d+) files? changed' $stat)
+        insertions: (count-of '(?<n>\d+) insertions?\(\+\)' $stat)
+        deletions: (count-of '(?<n>\d+) deletions?\(-\)' $stat)
+        parent: $parent.hash
+        parent_time: $parent.time
+        parent_author: $parent.author
+    }
+    let details = ($meta | items {|k, v| $"($k): ($v)" } | str join "\n")
+    {
+        content: (git show --diff-merges=first-parent $sha)
+        context: $"The changes Git reports for one commit, written by ($meta.author). The commit message is:\n($message)\n\nDetails:\n($details)"
+        tags: [$"branch:($branch)"]
+        metadata: $meta
+        timestamp: $meta.commit_time
+        strategy: "diff"
+        observation_scopes: "shared"
+    }
+}
+
+def "main build-item" [sha: string, branch: string, project: string] {
+    build-diff-item $sha $branch $project | to json
+}
+
+def main [] {
+    try {
+        let token = ($env.HINDSIGHT_API_TOKEN? | default "")
+        if ($token | str trim | is-empty) {
+            print -e "post-commit: HINDSIGHT_API_TOKEN not set; skipping memory retain"
+        } else {
+            let root = (git rev-parse --show-toplevel | str trim)
+            let bank_file = ($root | path join ".project" "bank.txt")
+            if not ($bank_file | path exists) {
+                print -e "post-commit: no .project/bank.txt; skipping memory retain"
+            } else {
+                let bank = (open $bank_file | str trim)
+                let show_current = (git branch --show-current | str trim)
+                # Mid-rebase, --show-current is empty; the branch being rebased
+                # is named in this file instead.
+                let branch = if ($show_current | is-empty) {
+                    let head_name_path = (git rev-parse --git-path rebase-merge/head-name | str trim)
+                    if ($head_name_path | path exists) {
+                        (open $head_name_path | str trim | str replace "refs/heads/" "")
+                    } else {
+                        ""
+                    }
+                } else {
+                    $show_current
+                }
+                if ($branch | is-empty) {
+                    print -e "post-commit: not on a branch and not mid-rebase; skipping memory retain"
+                } else {
+                    let item = (build-diff-item (git rev-parse HEAD | str trim) $branch $bank)
+                    let body = {items: [$item], async: true, operation_id: (random uuid)}
+                    http post --content-type application/json --headers [Authorization $"Bearer ($token)"] --max-time 10sec $"https://api.hindsight.vectorize.io/v1/default/banks/($bank)/memories" $body | ignore
+                }
+            }
+        }
+    } catch {|err|
+        print -e $"post-commit: memory retain failed: ($err.msg)"
+    }
+}

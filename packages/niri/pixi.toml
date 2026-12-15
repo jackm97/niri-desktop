@@ -1,0 +1,34 @@
+[package]
+name = "niri"
+version = "26.4.0"
+publish = true
+
+[package.build]
+backend = { name = "pixi-build-rust", version = "*" }
+
+[package.build.source]
+git = "https://github.com/niri-wm/niri.git"
+tag = "v26.04"
+
+[package.build.config]
+binaries = ["niri"]
+
+[package.build-dependencies]
+clang = "*"
+pkg-config = "*"
+
+[package.host-dependencies]
+libudev = "*"
+libsystemd = "*"
+libgbm = "*"
+libxkbcommon = "*"
+libegl-devel = "*"
+wayland = "*"
+libinput = "*"
+dbus = "*"
+seatd = "*"
+pipewire = "*"
+pango = "*"
+cairo = "*"
+glib = "*"
+libdisplay-info = "*"

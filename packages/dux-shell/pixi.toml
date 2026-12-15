@@ -1,0 +1,8 @@
+[package]
+name = "dux-shell"
+version = "2.2.0b0"
+publish = true
+
+[package.build]
+backend = { name = "pixi-build-rattler-build", version = "*" }
+config = { experimental = true }

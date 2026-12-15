@@ -1,0 +1,23 @@
+[package]
+name = "xwayland-satellite"
+version = "0.8.3"
+publish = true
+
+[package.build]
+backend = { name = "pixi-build-rust", version = "*" }
+
+[package.build.source]
+git = "https://github.com/Supreeeme/xwayland-satellite.git"
+tag = "v0.8.3"
+
+[package.build.config]
+binaries = ["xwayland-satellite"]
+
+[package.build-dependencies]
+clang = "*"
+git = "*"
+pkg-config = "*"
+
+[package.host-dependencies]
+libxcb = "*"
+xcb-util-cursor = "*"
