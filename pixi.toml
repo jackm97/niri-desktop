@@ -14,9 +14,6 @@ xwayland = "*"
 nushell = "*"
 coreutils = "*"
 
-[activation]
-scripts = ["scripts/activate.sh"]
-
 [tasks]
 desktop = "nu scripts/desktop.nu"
 

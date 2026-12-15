@@ -31,13 +31,13 @@ From a text console (a TTY, not inside a graphical session):
 pixi run desktop
 ```
 
-This runs `niri --session`. It refuses to run when `WAYLAND_DISPLAY` or
-`DISPLAY` is set.
+It refuses to run when `WAYLAND_DISPLAY` or `DISPLAY` is set. Otherwise it
+first runs `scripts/gbm-link.nu` and prints its result, then runs
+`niri --session`.
 
-Activating the environment runs `scripts/gbm-link.nu`, which links the host's
-`libnvidia-allocator.so.1` into the environment as `lib/gbm/nvidia-drm_gbm.so`.
-That is how the environment's libgbm finds the NVIDIA backend. It does nothing
-on a host without the NVIDIA driver.
+The link step links the host's `libnvidia-allocator.so.1` into the environment
+as `lib/gbm/nvidia-drm_gbm.so`. That is how the environment's libgbm finds the
+NVIDIA backend. It does nothing on a host without the NVIDIA driver.
 
 ## niri config
 

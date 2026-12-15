@@ -2,6 +2,8 @@
 #
 # Start the desktop from a text console.
 
+use gbm-link.nu gbm-link
+
 # The command that starts the desktop. Refuses when a graphical session is
 # already running, which is when WAYLAND_DISPLAY or DISPLAY is set.
 export def desktop-command [
@@ -18,5 +20,6 @@ export def desktop-command [
 
 def main [] {
     let command = (desktop-command)
+    print (gbm-link --prefix $env.CONDA_PREFIX)
     exec ($command | first) ...($command | skip 1)
 }
