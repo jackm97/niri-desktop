@@ -13,8 +13,12 @@ tag = "v26.04"
 [package.build.config]
 binaries = ["niri"]
 
+[package.build.config.env]
+LIBCLANG_PATH = "$BUILD_PREFIX/lib"
+
 [package.build-dependencies]
 clang = "*"
+libclang = "*"
 pkg-config = "*"
 
 [package.host-dependencies]
@@ -35,3 +39,4 @@ libdisplay-info = "*"
 icu = "*"
 zstd = "*"
 zlib = "*"
+expat = "*"

@@ -13,8 +13,12 @@ tag = "v0.8.3"
 [package.build.config]
 binaries = ["xwayland-satellite"]
 
+[package.build.config.env]
+LIBCLANG_PATH = "$BUILD_PREFIX/lib"
+
 [package.build-dependencies]
 clang = "*"
+libclang = "*"
 git = "*"
 pkg-config = "*"
 
