@@ -70,6 +70,8 @@ requirements:
     - cli11
     - cpptrace
     - libunwind
+    - icu
+    - zstd
   run:
     - qt6-main
     - qt6-wayland

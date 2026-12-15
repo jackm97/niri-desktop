@@ -4,6 +4,7 @@ channels = ["conda-forge"]
 platforms = [{ platform = "linux-64", glibc = "2.34" }]
 preview = ["pixi-build"]
 requires-pixi = ">=0.84.2"
+build-variants-files = ["./variants.yaml"]
 
 [dependencies]
 niri = { path = "packages/niri" }
