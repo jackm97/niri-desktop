@@ -34,7 +34,7 @@ build:
         GOCACHE: ($src | path join .gocache)
         GOFLAGS: "-modcacherw"
       } {
-        make build QTBASE=0 $"VERSION=($dms_version)"
+        make build QTBASE=0 $"VERSION=($dms_version)" GOFLAGS=-modcacherw
       }
 
       mkdir ($prefix | path join bin)
