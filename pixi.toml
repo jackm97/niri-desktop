@@ -11,6 +11,7 @@ xwayland-satellite = { path = "packages/xwayland-satellite" }
 dux-shell = { path = "packages/dux-shell" }
 xwayland = "*"
 nushell = "*"
+coreutils = "*"
 
 [activation]
 scripts = ["scripts/activate.sh"]
