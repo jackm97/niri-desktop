@@ -13,7 +13,7 @@ Packages, under `packages/`:
   pinned in `packages/dux-shell/recipe.yaml`. It installs `bin/dms` and
   `lib/dms/libdux-qt-base.so.0`.
 
-The default environment also has `xwayland` and `nushell`.
+The default environment also has `xwayland`, `nushell` and `coreutils`.
 
 ## Build
 

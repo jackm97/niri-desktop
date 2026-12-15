@@ -83,4 +83,5 @@ tests:
 about:
   homepage: https://github.com/duxlabs-dev/dux-shell
   summary: Dux Modular Shell (dms) with the dux-qt-base runtime, built from source without PAM or polkit.
-  license: GPL-3.0-only
+  license: MIT
+  license_file: LICENSE
