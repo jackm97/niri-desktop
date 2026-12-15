@@ -64,7 +64,7 @@ requirements:
     - libegl-devel
     - wayland
     - wayland-protocols
-    - vulkan-headers
+    - libvulkan-headers
     - libxcb
     - pipewire
     - cli11
