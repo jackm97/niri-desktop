@@ -21,7 +21,7 @@ build:
       let qtbase_build = ($src | path join build dux-qt-base)
       let conda_cmake_args = ($env.CMAKE_ARGS? | default "" | split row " " | where {|arg| $arg != "" })
 
-      cmake -S $qtbase_src -B $qtbase_build -G Ninja -DCMAKE_BUILD_TYPE=Release $"-DCMAKE_INSTALL_PREFIX=($prefix)" $"-DCMAKE_PREFIX_PATH=($prefix)" -DCMAKE_INSTALL_LIBDIR=lib "-DDISTRIBUTOR=niri-desktop pixi build" "-DGIT_REVISION=${{ qtbase_revision }}" -DSERVICE_PAM=OFF -DSERVICE_POLKIT=OFF ...$conda_cmake_args
+      cmake -S $qtbase_src -B $qtbase_build -G Ninja -DCMAKE_BUILD_TYPE=Release $"-DCMAKE_INSTALL_PREFIX=($prefix)" $"-DCMAKE_PREFIX_PATH=($prefix)" -DCMAKE_INSTALL_LIBDIR=lib "-DDISTRIBUTOR=niri-desktop pixi build" "-DGIT_REVISION=${{ qtbase_revision }}" -DSERVICE_PAM=OFF -DSERVICE_POLKIT=OFF -DCRASH_HANDLER=OFF ...$conda_cmake_args
       cmake --build $qtbase_build
 
       mkdir ($prefix | path join lib dms)
@@ -68,8 +68,6 @@ requirements:
     - libxcb
     - pipewire
     - cli11
-    - cpptrace
-    - libunwind
     - icu
     - zstd
   run:
